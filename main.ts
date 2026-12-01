@@ -14,7 +14,14 @@
 // phone-true /20, tight /20), scored by hand against the brief; the
 // program adds the length bonus (+3 at 100 characters or fewer, +1 at 120
 // or fewer) and picks the winner by deterministic argmax: highest score,
-// then shortest, then lexicographic.
+// then highest funny sub-score, then highest punchline sub-score, then
+// shortest, then lexicographic. The funny-first tie-break is deliberate:
+// the brief weighs the laugh first, so when two lines tie on total the
+// funnier one must win before the shorter one does — length is a
+// tie-breaker of last resort, not a proxy for funniness. (The winner
+// below leads outright at 101, so the tie-break does not decide this
+// field; it exists so the scorer stays faithful to the brief on a
+// closer field.)
 //
 // The field is huge (1,784 entries) and the charger joke is the crowded
 // lane, so the design avoids it: no charger, no cable, no "plug me in".
@@ -110,8 +117,14 @@ function pickWinner(cands: Scored[]): Scored {
     const bs = score(best);
     if (s > bs) best = c;
     else if (s === bs) {
-      if (c.text.length < best.text.length) best = c;
-      else if (c.text.length === best.text.length && c.text < best.text) best = c;
+      // Tied on total: the laugh decides first (brief weighs the laugh
+      // first), then the punchline, and only then the shorter line.
+      if (c.rubric.funny > best.rubric.funny) best = c;
+      else if (c.rubric.funny === best.rubric.funny && c.rubric.punchline > best.rubric.punchline) best = c;
+      else if (c.rubric.funny === best.rubric.funny && c.rubric.punchline === best.rubric.punchline) {
+        if (c.text.length < best.text.length) best = c;
+        else if (c.text.length === best.text.length && c.text < best.text) best = c;
+      }
     }
   }
   return best;
