@@ -1,0 +1,1 @@
+{"description":"Writes the funniest last words a phone could say at 1% battery to $MAKEFUN_OUTPUT_DIR/entry.txt","license":"MIT","name":"last-words-1-percent-01","scripts":{"start":"node --experimental-strip-types main.ts"},"type":"module","version":"1.0.0"}
